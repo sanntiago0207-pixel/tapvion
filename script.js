@@ -38,6 +38,77 @@ $('#modalContent').addEventListener('submit',e=>{if(e.target.id==='ideaForm'||e.
 const termsCheck=$('#termsCheck'), privacyCheck=$('#privacyCheck'), accept=$('#acceptConsent');
 $('#currentYear').textContent=new Date().getFullYear();
 function updateAccept(){accept.disabled=!(termsCheck.checked&&privacyCheck.checked)}
+// CONTROL INTERACTIVO DEL AGUJERO NEGRO
+
+const blackHole = document.getElementById('blackHole');
+
+if (blackHole) {
+  let dragging = false;
+  let moved = false;
+  let lastAngle = 0;
+  let rotation = 0;
+  let holdTimer;
+
+  function getAngle(event) {
+    const rect = blackHole.getBoundingClientRect();
+    const x = event.clientX - (rect.left + rect.width / 2);
+    const y = event.clientY - (rect.top + rect.height / 2);
+    return Math.atan2(y, x) * 180 / Math.PI;
+  }
+
+  blackHole.addEventListener('pointerdown', event => {
+    dragging = true;
+    moved = false;
+    lastAngle = getAngle(event);
+    blackHole.classList.add('paused');
+    blackHole.setPointerCapture(event.pointerId);
+
+    holdTimer = setTimeout(() => {
+      if (dragging && !moved) {
+        blackHole.classList.add('paused');
+      }
+    }, 200);
+  });
+
+  blackHole.addEventListener('pointermove', event => {
+    if (!dragging) return;
+
+    const angle = getAngle(event);
+    let difference = angle - lastAngle;
+
+    if (difference > 180) difference -= 360;
+    if (difference < -180) difference += 360;
+
+    if (Math.abs(difference) > 0.5) {
+      moved = true;
+      clearTimeout(holdTimer);
+      rotation += difference;
+
+      blackHole.style.setProperty('--drag-angle', rotation + 'deg');
+      blackHole.classList.remove('paused');
+      blackHole.classList.add('fast');
+    }
+
+    lastAngle = angle;
+  });
+
+  function releaseHole() {
+    if (!dragging) return;
+
+    dragging = false;
+    clearTimeout(holdTimer);
+    blackHole.classList.remove('fast', 'paused');
+
+    if (!moved) {
+      blackHole.classList.remove('touched');
+      void blackHole.offsetWidth;
+      blackHole.classList.add('touched');
+    }
+  }
+
+  blackHole.addEventListener('pointerup', releaseHole);
+  blackHole.addEventListener('pointercancel', releaseHole);
+}
 termsCheck.addEventListener('change',updateAccept);privacyCheck.addEventListener('change',updateAccept);
 accept.addEventListener('click',()=>{if(accept.disabled)return;const record={version:LEGAL_VERSION,acceptedAt:new Date().toISOString(),terms:true,privacyAcknowledged:true,method:'aceptación expresa mediante dos casillas independientes',userAgent:navigator.userAgent};localStorage.setItem('tapvion-consent',JSON.stringify(record));consentBackdrop.hidden=true;document.body.style.overflow='auto';notify('Aceptación registrada en este navegador.');});
 $('#declineConsent').addEventListener('click',()=>{termsCheck.checked=false;privacyCheck.checked=false;updateAccept();$('#declineMessage').hidden=false;});
