@@ -38,64 +38,243 @@ $('#modalContent').addEventListener('submit',e=>{if(e.target.id==='ideaForm'||e.
 const termsCheck=$('#termsCheck'), privacyCheck=$('#privacyCheck'), accept=$('#acceptConsent');
 $('#currentYear').textContent=new Date().getFullYear();
 function updateAccept(){accept.disabled=!(termsCheck.checked&&privacyCheck.checked)}
-// Al tocar el horizonte se expande una onda; al arrastrar, la lente mueve el espacio.
+// Agujero negro renderizado en tiempo real: disco giratorio, lente gravitacional y arrastre.
 const blackHole = document.getElementById('blackHole');
 const hero = document.querySelector('.hero');
+const spaceCanvas = document.getElementById('spaceCanvas');
 
-if (blackHole && hero) {
+if (blackHole && hero && spaceCanvas) {
+  const ctx = spaceCanvas.getContext('2d');
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   let dragging = false;
   let moved = false;
-  let lastX = 0;
-  let lastY = 0;
-  let driftX = 0;
-  let driftY = 0;
-  let rotation = 0;
-  let lastAngle = 0;
+  let width = 0;
+  let height = 0;
+  let pixelRatio = 1;
+  let radius = 100;
+  let anchorX = null;
+  let anchorY = null;
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let pulseStarted = -Infinity;
+  let stars = [];
+  let frame = 0;
 
-  function getAngle(event) {
-    const rect = blackHole.getBoundingClientRect();
-    return Math.atan2(event.clientY - (rect.top + rect.height / 2), event.clientX - (rect.left + rect.width / 2)) * 180 / Math.PI;
+  function seededRandom(seed) {
+    let value = seed >>> 0;
+    return () => {
+      value = (value * 1664525 + 1013904223) >>> 0;
+      return value / 4294967296;
+    };
   }
 
-  function pulse() {
-    blackHole.classList.remove('touched');
-    void blackHole.offsetWidth;
-    blackHole.classList.add('touched');
+  function resizeCanvas() {
+    const rect = hero.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    spaceCanvas.width = Math.round(width * pixelRatio);
+    spaceCanvas.height = Math.round(height * pixelRatio);
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    radius = Math.max(64, Math.min(142, height * .19, width * .16));
+    blackHole.style.width = `${radius * 4.4}px`;
+    blackHole.style.height = `${radius * 2.2}px`;
+    const random = seededRandom(2407);
+    stars = Array.from({ length: Math.round(width * height / 4200) }, () => ({
+      x: random() * width,
+      y: random() * height,
+      size: .35 + random() * 1.35,
+      phase: random() * Math.PI * 2,
+      blue: random() > .55
+    }));
+  }
+
+  function drawNebula() {
+    ctx.fillStyle = '#02030b';
+    ctx.fillRect(0, 0, width, height);
+    const clouds = [
+      [width * .18, height * .36, width * .43, 'rgba(80,31,180,.25)'],
+      [width * .82, height * .68, width * .38, 'rgba(25,76,176,.21)'],
+      [width * .52, height * .08, width * .28, 'rgba(105,34,167,.12)']
+    ];
+    clouds.forEach(([x, y, r, color]) => {
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+      glow.addColorStop(0, color);
+      glow.addColorStop(1, 'rgba(2,3,11,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+  }
+
+  function drawStars(time) {
+    stars.forEach(star => {
+      const twinkle = .48 + .52 * Math.sin(time * .0012 + star.phase);
+      ctx.beginPath();
+      ctx.fillStyle = star.blue
+        ? `rgba(126,174,255,${twinkle * .72})`
+        : `rgba(235,224,255,${twinkle * .78})`;
+      ctx.arc(star.x, star.y, star.size * (.75 + twinkle * .35), 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function drawDiskHalf(cx, cy, r, time, front) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-.055 + Math.sin(time * .00019) * .025);
+    ctx.scale(1, .29);
+    ctx.beginPath();
+    ctx.rect(-r * 3, front ? 0 : -r * 3, r * 6, r * 3);
+    ctx.clip();
+
+    const inner = r * .68;
+    const outer = r * 2.18;
+    const disk = ctx.createRadialGradient(0, 0, inner * .82, 0, 0, outer);
+    disk.addColorStop(0, 'rgba(255,239,206,.98)');
+    disk.addColorStop(.13, 'rgba(255,175,104,.96)');
+    disk.addColorStop(.31, 'rgba(195,92,255,.87)');
+    disk.addColorStop(.57, 'rgba(91,67,255,.59)');
+    disk.addColorStop(.82, 'rgba(32,111,255,.25)');
+    disk.addColorStop(1, 'rgba(32,111,255,0)');
+    ctx.shadowColor = front ? '#a958ff' : '#498dff';
+    ctx.shadowBlur = front ? r * .3 : r * .2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, outer, outer * .72, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, inner, inner * .7, 0, 0, Math.PI * 2, true);
+    ctx.fillStyle = disk;
+    ctx.fill('evenodd');
+    ctx.shadowBlur = 0;
+
+    for (let i = 0; i < 18; i++) {
+      const orbit = inner + (outer - inner) * ((i % 6) / 6 + .08);
+      const angle = time * (.00022 + (i % 4) * .000035) + i * 1.71;
+      const span = .12 + (i % 3) * .055;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, orbit, orbit * .72, 0, angle, angle + span);
+      ctx.strokeStyle = i % 3 === 0
+        ? `rgba(255,231,194,${front ? .84 : .55})`
+        : `rgba(${i % 2 ? '190,111,255' : '92,156,255'},${front ? .65 : .4})`;
+      ctx.lineWidth = i % 4 === 0 ? 2.2 : 1.2;
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 9;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawHole(cx, cy, r, time) {
+    const halo = ctx.createRadialGradient(cx, cy, r * .65, cx, cy, r * 3.15);
+    halo.addColorStop(0, 'rgba(87,34,191,.44)');
+    halo.addColorStop(.42, 'rgba(49,67,195,.17)');
+    halo.addColorStop(1, 'rgba(6,9,33,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 3.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawDiskHalf(cx, cy, r, time, false);
+
+    ctx.save();
+    ctx.shadowColor = '#e5c2ff';
+    ctx.shadowBlur = r * .19;
+    const photonRing = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    photonRing.addColorStop(0, '#7fa8ff');
+    photonRing.addColorStop(.32, '#f5d9ff');
+    photonRing.addColorStop(.62, '#fff0d7');
+    photonRing.addColorStop(1, '#9d68ff');
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * .72, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(2, r * .035);
+    ctx.strokeStyle = photonRing;
+    ctx.stroke();
+    ctx.restore();
+
+    const core = ctx.createRadialGradient(cx - r * .2, cy - r * .22, r * .05, cx, cy, r * .71);
+    core.addColorStop(0, '#000');
+    core.addColorStop(.78, '#010106');
+    core.addColorStop(1, '#10071e');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * .69, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawDiskHalf(cx, cy, r, time, true);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 12; i++) {
+      const angle = time * .00034 + i * Math.PI / 6;
+      const px = cx + Math.cos(angle) * r * (1.05 + (i % 3) * .24);
+      const py = cy + Math.sin(angle) * r * .31;
+      const particle = ctx.createRadialGradient(px, py, 0, px, py, 5 + r * .035);
+      particle.addColorStop(0, 'rgba(255,238,222,.9)');
+      particle.addColorStop(1, 'rgba(163,99,255,0)');
+      ctx.fillStyle = particle;
+      ctx.fillRect(px - r * .1, py - r * .1, r * .2, r * .2);
+    }
+    ctx.restore();
+
+    const pulseAge = time - pulseStarted;
+    if (pulseAge >= 0 && pulseAge < 1100) {
+      const progress = pulseAge / 1100;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * (.82 + progress * 2.25), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(183,139,255,${1 - progress})`;
+      ctx.lineWidth = 2.5 * (1 - progress) + .4;
+      ctx.shadowColor = '#a56aff';
+      ctx.shadowBlur = 24 * (1 - progress);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function animate(time) {
+    if (!width || !height) resizeCanvas();
+    drawNebula();
+    drawStars(time);
+    const orbitX = motionPreference.matches ? 0 : Math.sin(time * .00032) * Math.min(46, width * .045);
+    const orbitY = motionPreference.matches ? 0 : Math.sin(time * .00047) * Math.min(15, height * .018);
+    const cx = dragging ? anchorX : (anchorX ?? width / 2) + orbitX;
+    const cy = dragging ? anchorY : (anchorY ?? height * .48) + orbitY;
+    drawHole(cx, cy, radius, motionPreference.matches ? 0 : time);
+    blackHole.style.left = `${cx}px`;
+    blackHole.style.top = `${cy}px`;
+    if (!document.hidden) frame = requestAnimationFrame(animate);
   }
 
   blackHole.addEventListener('pointerdown', event => {
     dragging = true;
     moved = false;
-    lastX = event.clientX;
-    lastY = event.clientY;
-    lastAngle = getAngle(event);
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+    const rect = hero.getBoundingClientRect();
+    anchorX = event.clientX - rect.left;
+    anchorY = event.clientY - rect.top;
     blackHole.setPointerCapture(event.pointerId);
   });
 
   blackHole.addEventListener('pointermove', event => {
     if (!dragging) return;
-    const dx = event.clientX - lastX;
-    const dy = event.clientY - lastY;
-    if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
-    driftX = Math.max(-24, Math.min(24, driftX - dx * .55));
-    driftY = Math.max(-18, Math.min(18, driftY - dy * .55));
-    const angle = getAngle(event);
-    let difference = angle - lastAngle;
-    if (difference > 180) difference -= 360;
-    if (difference < -180) difference += 360;
-    rotation = Math.max(-1.5, Math.min(1.5, rotation + difference * .025));
-    hero.style.setProperty('--space-x', `${driftX}px`);
-    hero.style.setProperty('--space-y', `${driftY}px`);
-    hero.style.setProperty('--space-rotate', `${rotation}deg`);
-    lastX = event.clientX;
-    lastY = event.clientY;
-    lastAngle = angle;
+    if (Math.abs(event.clientX - pointerStartX) + Math.abs(event.clientY - pointerStartY) > 4) moved = true;
+    const rect = hero.getBoundingClientRect();
+    anchorX = Math.max(radius * 1.8, Math.min(width - radius * 1.8, event.clientX - rect.left));
+    anchorY = Math.max(radius * .9, Math.min(height - radius * .9, event.clientY - rect.top));
   });
 
-  function releaseHole() {
-    if (!dragging) return;
-    dragging = false;
-    if (!moved) pulse();
+  blackHole.addEventListener('pointerup', () => { dragging = false; });
+  blackHole.addEventListener('pointercancel', () => { dragging = false; });
+  blackHole.addEventListener('click', event => {
+    if (event.detail === 0 || !moved) pulseStarted = performance.now();
+  });
+  window.addEventListener('resize', resizeCanvas);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(animate);
+    }
+  });
+  resizeCanvas();
+  frame = requestAnimationFrame(animate);
   }
 
   blackHole.addEventListener('pointerup', releaseHole);
