@@ -275,11 +275,6 @@ if (blackHole && hero && spaceCanvas) {
   });
   resizeCanvas();
   frame = requestAnimationFrame(animate);
-  }
-
-  blackHole.addEventListener('pointerup', releaseHole);
-  blackHole.addEventListener('pointercancel', releaseHole);
-  blackHole.addEventListener('click', event => { if (event.detail === 0) pulse(); });
 }
 termsCheck.addEventListener('change',updateAccept);privacyCheck.addEventListener('change',updateAccept);
 accept.addEventListener('click',()=>{if(accept.disabled)return;const record={version:LEGAL_VERSION,acceptedAt:new Date().toISOString(),terms:true,privacyAcknowledged:true,method:'aceptación expresa mediante dos casillas independientes',userAgent:navigator.userAgent};localStorage.setItem('tapvion-consent',JSON.stringify(record));consentBackdrop.hidden=true;document.body.style.overflow='auto';notify('Aceptación registrada en este navegador.');});
