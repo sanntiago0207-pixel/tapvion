@@ -9,9 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=nasa-blackhole-4">
+  <link rel="stylesheet" href="styles.css?v=nasa-background-1">
 </head>
 <body>
+  <video class="space-video-background" id="spaceBackgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+    <source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_360_wide_16x9_1080.webm" type="video/webm">
+    <source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_360_wide_16x9_1080.mp4" type="video/mp4">
+  </video>
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="TAPVION TECHNOLOGY, inicio">
       <span class="brand-mark" aria-hidden="true"><i></i></span>
@@ -32,20 +36,8 @@
   </header>
 
   <main id="inicio" class="hero" aria-label="Espacio de TAPVION TECHNOLOGY">
-    <canvas class="space-canvas" id="spaceCanvas" aria-hidden="true"></canvas>
-    <button class="black-hole" id="blackHole" type="button" aria-label="Visualización de agujero negro de NASA. Arrástralo para moverlo y tócalo para acelerar la simulación" title="Arrástralo para moverlo; tócalo para acelerar la simulación">
-      <video class="black-hole-video" id="blackHoleVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-        <source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_360_wide_16x9_1080.webm" type="video/webm">
-        <source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_360_wide_16x9_1080.mp4" type="video/mp4">
-      </video>
-    </button>
-    <span class="black-hole-core" id="blackHoleCore" aria-hidden="true"></span>
     <div class="hero-vignette"></div>
-    <div class="hero-caption"><span class="status-dot"></span> EXPLORA · IMAGINA · CREA</div>
-    <div class="interaction-hint"><strong>SIMULACIÓN CIENTÍFICA DE NASA</strong><span>La luz se curva alrededor del agujero negro</span><span>Arrástralo para moverlo; tócalo para acelerar</span><small>Visualización: NASA / Goddard Space Flight Center / Jeremy Schnittman</small></div>
-    <button class="blackhole-hotspot hotspot-left" data-open="servicios" aria-label="Explorar servicios" title="Servicios"></button>
-    <button class="blackhole-hotspot hotspot-right" data-open="catalogo" aria-label="Explorar catálogo" title="Catálogo"></button>
-    <button class="blackhole-hotspot hotspot-bottom" data-open="idea" aria-label="Cuéntanos tu idea" title="Cuéntanos tu idea"></button>
+    <div class="camera-hint"><strong>CÁMARA EN MOVIMIENTO</strong><span>En computador, mueve el cursor arriba o abajo; en celular, la cámara recorre la escena sola.</span><small>Visualización: NASA / Goddard Space Flight Center / Jeremy Schnittman</small></div>
     <div class="scroll-cue" aria-hidden="true"><span></span> DESLIZA PARA EXPLORAR</div>
   </main>
 
@@ -89,6 +81,6 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=nasa-blackhole-4"></script>
+  <script src="script.js?v=nasa-background-1"></script>
 </body>
 </html>

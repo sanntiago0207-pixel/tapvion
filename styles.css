@@ -140,9 +140,16 @@
 .black-hole::after{content:none}
 @media(max-width:600px){.black-hole{width:min(88vw,430px);height:min(44vw,215px)}}
 
-/* El video oficial se dibuja en el canvas para integrarlo con el cielo sin un rectángulo negro. */
-.black-hole{aspect-ratio:16/9;overflow:visible;mix-blend-mode:screen}
-.black-hole-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 100% 88% at center,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 100% 88% at center,#000 58%,transparent 100%)}
-.black-hole::before{display:none}
-.black-hole-core{position:absolute;z-index:4;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;background:#000;box-shadow:0 0 12px 3px rgba(0,0,0,.96);pointer-events:none}
-.interaction-hint small{margin-top:3px;color:rgba(218,211,241,.58);font-size:9px;line-height:1.4}
+/* Fondo de pantalla: simulación de NASA a pantalla completa y cámara vertical suave. */
+body{isolation:isolate;background:#02030b}
+.space-video-background{position:fixed;z-index:-1;left:-7%;top:-7%;width:114%;height:114%;object-fit:cover;transform:translate3d(0,var(--camera-y,0px),0);will-change:transform;pointer-events:none}
+.topbar{background:rgba(2,2,9,.62);backdrop-filter:blur(10px)}
+.hero{background:transparent!important}
+.hero-vignette{z-index:1}
+.hero-caption,.scroll-cue{z-index:2}
+.camera-hint{position:absolute;z-index:2;left:clamp(18px,3vw,42px);bottom:52px;display:grid;gap:7px;width:min(285px,35vw);padding:15px 18px;border:1px solid rgba(153,101,255,.45);border-radius:16px;background:rgba(5,4,18,.62);backdrop-filter:blur(8px);box-shadow:0 0 24px rgba(91,39,190,.16);color:#e8e1ff;font-size:11px;line-height:1.45}
+.camera-hint strong{color:#c6a7ff;font-size:10px;letter-spacing:2px}
+.camera-hint small{margin-top:3px;color:rgba(218,211,241,.66);font-size:9px;line-height:1.4}
+.site-footer{background:linear-gradient(180deg,rgba(5,5,16,.76),rgba(2,2,8,.86))}
+@media(max-width:600px){.camera-hint{left:14px;bottom:50px;width:min(235px,70vw);padding:11px 13px;font-size:10px}.space-video-background{left:-30%;top:-5%;width:160%;height:110%}}
+@media(prefers-reduced-motion:reduce){.space-video-background{will-change:auto}}
