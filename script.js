@@ -40,6 +40,7 @@ $('#currentYear').textContent=new Date().getFullYear();
 function updateAccept(){accept.disabled=!(termsCheck.checked&&privacyCheck.checked)}
 // Agujero negro renderizado en tiempo real: disco giratorio, lente gravitacional y arrastre.
 const blackHole = document.getElementById('blackHole');
+const blackHoleVideo = document.getElementById('blackHoleVideo');
 const hero = document.querySelector('.hero');
 const spaceCanvas = document.getElementById('spaceCanvas');
 
@@ -78,7 +79,7 @@ if (blackHole && hero && spaceCanvas) {
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     radius = Math.max(64, Math.min(142, height * .19, width * .16));
     blackHole.style.width = `${radius * 4.4}px`;
-    blackHole.style.height = `${radius * 2.2}px`;
+    blackHole.style.height = `${radius * 2.475}px`;
     const random = seededRandom(2407);
     stars = Array.from({ length: Math.round(width * height / 4200) }, () => ({
       x: random() * width,
@@ -236,7 +237,9 @@ if (blackHole && hero && spaceCanvas) {
     const orbitY = motionPreference.matches ? 0 : Math.sin(time * .00047) * Math.min(15, height * .018);
     const cx = dragging ? anchorX : (anchorX ?? width / 2) + orbitX;
     const cy = dragging ? anchorY : (anchorY ?? height * .48) + orbitY;
-    drawHole(cx, cy, radius, motionPreference.matches ? 0 : time);
+    if (!blackHoleVideo || blackHoleVideo.readyState < 2 || blackHoleVideo.error) {
+      drawHole(cx, cy, radius, motionPreference.matches ? 0 : time);
+    }
     blackHole.style.left = `${cx}px`;
     blackHole.style.top = `${cy}px`;
     if (!document.hidden) frame = requestAnimationFrame(animate);
@@ -264,7 +267,11 @@ if (blackHole && hero && spaceCanvas) {
   blackHole.addEventListener('pointerup', () => { dragging = false; });
   blackHole.addEventListener('pointercancel', () => { dragging = false; });
   blackHole.addEventListener('click', event => {
-    if (event.detail === 0 || !moved) pulseStarted = performance.now();
+    if ((event.detail === 0 || !moved) && blackHoleVideo) {
+      blackHoleVideo.playbackRate = 1.8;
+      blackHoleVideo.play().catch(() => {});
+      window.setTimeout(() => { blackHoleVideo.playbackRate = 1; }, 1800);
+    }
   });
   window.addEventListener('resize', resizeCanvas);
   document.addEventListener('visibilitychange', () => {
