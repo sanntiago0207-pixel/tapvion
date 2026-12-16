@@ -112,3 +112,21 @@
     width: min(82vw, 390px);
   }
 }
+
+/* Agujero negro: la ilustración de fondo conserva el aspecto realista. */
+.hero{isolation:isolate;--space-x:0px;--space-y:0px}
+.hero::before{content:"";position:absolute;inset:-4%;z-index:-1;background:url('space-background.jpg') center 48%/cover no-repeat;transform:translate3d(var(--space-x),var(--space-y),0) scale(1.04) rotate(var(--space-rotate,0deg));transition:transform .22s ease-out;will-change:transform}
+.black-hole{position:absolute;z-index:3;width:min(34vw,340px);aspect-ratio:1;left:50%;top:48%;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:transparent;cursor:grab;touch-action:none;color:transparent}
+.black-hole:active{cursor:grabbing}
+.black-hole:focus-visible{outline:2px solid #c18aff;outline-offset:8px;box-shadow:0 0 30px #8d4dff}
+.black-hole::after{content:"";position:absolute;inset:20%;border:2px solid rgba(191,145,255,0);border-radius:50%;opacity:0;pointer-events:none}
+.black-hole.touched::after{animation:lensingPulse .9s ease-out}
+@keyframes lensingPulse{0%{transform:scale(.75);opacity:.9;border-color:rgba(213,176,255,.9);box-shadow:0 0 24px #9e68ff}100%{transform:scale(2.1);opacity:0;border-color:rgba(116,168,255,0);box-shadow:0 0 44px #4388ff}}
+@media(max-width:600px){.black-hole{width:min(66vw,340px);top:48%}.hero::before{background-size:auto 100%;background-position:center center}}
+@media(prefers-reduced-motion:reduce){.hero::before{transition:none}}
+
+.hero{background-color:#02030c;background-image:none}
+.interaction-hint{position:absolute;z-index:2;left:clamp(18px,3vw,42px);bottom:52px;display:grid;gap:7px;width:min(285px,35vw);padding:15px 18px;border:1px solid rgba(153,101,255,.5);border-radius:16px;background:rgba(5,4,18,.68);backdrop-filter:blur(10px);box-shadow:0 0 24px rgba(91,39,190,.2);color:#e8e1ff;font-size:11px;line-height:1.45}
+.interaction-hint strong{color:#b48aff;font-size:10px;letter-spacing:2px}
+.interaction-hint span::before{content:"✦";color:#a77aff;margin-right:8px}
+@media(max-width:600px){.interaction-hint{left:14px;bottom:50px;width:min(235px,70vw);padding:11px 13px;font-size:10px}.scroll-cue{bottom:16px}}

@@ -38,76 +38,69 @@ $('#modalContent').addEventListener('submit',e=>{if(e.target.id==='ideaForm'||e.
 const termsCheck=$('#termsCheck'), privacyCheck=$('#privacyCheck'), accept=$('#acceptConsent');
 $('#currentYear').textContent=new Date().getFullYear();
 function updateAccept(){accept.disabled=!(termsCheck.checked&&privacyCheck.checked)}
-// CONTROL INTERACTIVO DEL AGUJERO NEGRO
-
+// Al tocar el horizonte se expande una onda; al arrastrar, la lente mueve el espacio.
 const blackHole = document.getElementById('blackHole');
+const hero = document.querySelector('.hero');
 
-if (blackHole) {
+if (blackHole && hero) {
   let dragging = false;
   let moved = false;
-  let lastAngle = 0;
+  let lastX = 0;
+  let lastY = 0;
+  let driftX = 0;
+  let driftY = 0;
   let rotation = 0;
-  let holdTimer;
+  let lastAngle = 0;
 
   function getAngle(event) {
     const rect = blackHole.getBoundingClientRect();
-    const x = event.clientX - (rect.left + rect.width / 2);
-    const y = event.clientY - (rect.top + rect.height / 2);
-    return Math.atan2(y, x) * 180 / Math.PI;
+    return Math.atan2(event.clientY - (rect.top + rect.height / 2), event.clientX - (rect.left + rect.width / 2)) * 180 / Math.PI;
+  }
+
+  function pulse() {
+    blackHole.classList.remove('touched');
+    void blackHole.offsetWidth;
+    blackHole.classList.add('touched');
   }
 
   blackHole.addEventListener('pointerdown', event => {
     dragging = true;
     moved = false;
+    lastX = event.clientX;
+    lastY = event.clientY;
     lastAngle = getAngle(event);
-    blackHole.classList.add('paused');
     blackHole.setPointerCapture(event.pointerId);
-
-    holdTimer = setTimeout(() => {
-      if (dragging && !moved) {
-        blackHole.classList.add('paused');
-      }
-    }, 200);
   });
 
   blackHole.addEventListener('pointermove', event => {
     if (!dragging) return;
-
+    const dx = event.clientX - lastX;
+    const dy = event.clientY - lastY;
+    if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+    driftX = Math.max(-24, Math.min(24, driftX - dx * .55));
+    driftY = Math.max(-18, Math.min(18, driftY - dy * .55));
     const angle = getAngle(event);
     let difference = angle - lastAngle;
-
     if (difference > 180) difference -= 360;
     if (difference < -180) difference += 360;
-
-    if (Math.abs(difference) > 0.5) {
-      moved = true;
-      clearTimeout(holdTimer);
-      rotation += difference;
-
-      blackHole.style.setProperty('--drag-angle', rotation + 'deg');
-      blackHole.classList.remove('paused');
-      blackHole.classList.add('fast');
-    }
-
+    rotation = Math.max(-1.5, Math.min(1.5, rotation + difference * .025));
+    hero.style.setProperty('--space-x', `${driftX}px`);
+    hero.style.setProperty('--space-y', `${driftY}px`);
+    hero.style.setProperty('--space-rotate', `${rotation}deg`);
+    lastX = event.clientX;
+    lastY = event.clientY;
     lastAngle = angle;
   });
 
   function releaseHole() {
     if (!dragging) return;
-
     dragging = false;
-    clearTimeout(holdTimer);
-    blackHole.classList.remove('fast', 'paused');
-
-    if (!moved) {
-      blackHole.classList.remove('touched');
-      void blackHole.offsetWidth;
-      blackHole.classList.add('touched');
-    }
+    if (!moved) pulse();
   }
 
   blackHole.addEventListener('pointerup', releaseHole);
   blackHole.addEventListener('pointercancel', releaseHole);
+  blackHole.addEventListener('click', event => { if (event.detail === 0) pulse(); });
 }
 termsCheck.addEventListener('change',updateAccept);privacyCheck.addEventListener('change',updateAccept);
 accept.addEventListener('click',()=>{if(accept.disabled)return;const record={version:LEGAL_VERSION,acceptedAt:new Date().toISOString(),terms:true,privacyAcknowledged:true,method:'aceptación expresa mediante dos casillas independientes',userAgent:navigator.userAgent};localStorage.setItem('tapvion-consent',JSON.stringify(record));consentBackdrop.hidden=true;document.body.style.overflow='auto';notify('Aceptación registrada en este navegador.');});
