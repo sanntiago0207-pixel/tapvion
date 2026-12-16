@@ -140,8 +140,8 @@
 .black-hole::after{content:none}
 @media(max-width:600px){.black-hole{width:min(88vw,430px);height:min(44vw,215px)}}
 
-/* Video oficial de NASA: se mezcla con el fondo espacial y conserva una sombra central negra. */
+/* El video oficial se dibuja en el canvas para integrarlo con el cielo sin un rectángulo negro. */
 .black-hole{aspect-ratio:16/9;overflow:visible}
-.black-hole-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;mix-blend-mode:screen;filter:contrast(1.08) saturate(1.08)}
-.black-hole::before{content:"";position:absolute;z-index:1;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#000;box-shadow:0 0 12px 3px rgba(0,0,0,.96);pointer-events:none}
+.black-hole-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0}
+.black-hole::before{display:none}
 .interaction-hint small{margin-top:3px;color:rgba(218,211,241,.58);font-size:9px;line-height:1.4}

@@ -237,7 +237,24 @@ if (blackHole && hero && spaceCanvas) {
     const orbitY = motionPreference.matches ? 0 : Math.sin(time * .00047) * Math.min(15, height * .018);
     const cx = dragging ? anchorX : (anchorX ?? width / 2) + orbitX;
     const cy = dragging ? anchorY : (anchorY ?? height * .48) + orbitY;
-    if (!blackHoleVideo || blackHoleVideo.readyState < 2 || blackHoleVideo.error) {
+    let nasaFrameDrawn = false;
+    if (blackHoleVideo && blackHoleVideo.readyState >= 2 && !blackHoleVideo.error) {
+      try {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.drawImage(blackHoleVideo, cx - radius * 2.2, cy - radius * 1.2375, radius * 4.4, radius * 2.475);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * .53, 0, Math.PI * 2);
+        ctx.fillStyle = '#000';
+        ctx.shadowColor = '#000';
+        ctx.shadowBlur = radius * .08;
+        ctx.fill();
+        ctx.restore();
+        nasaFrameDrawn = true;
+      } catch (_) {}
+    }
+    if (!nasaFrameDrawn) {
       drawHole(cx, cy, radius, motionPreference.matches ? 0 : time);
     }
     blackHole.style.left = `${cx}px`;
