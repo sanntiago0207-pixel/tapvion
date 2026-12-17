@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=user-video-2">
+  <link rel="stylesheet" href="styles.css?v=user-video-3">
 </head>
 <body>
   <video class="space-video-background" id="spaceBackgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
@@ -34,9 +34,29 @@
     <button class="theme-toggle" id="themeToggle" aria-label="Cambiar brillo" title="Cambiar brillo">☾</button>
   </header>
 
-  <main id="inicio" class="hero" aria-label="Espacio de TAPVION TECHNOLOGY">
-    <div class="hero-vignette"></div>
-    <div class="scroll-cue" aria-hidden="true"><span></span> DESLIZA PARA EXPLORAR</div>
+  <main id="inicio" class="site-main">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">DISEÑO DIGITAL · DESARROLLO WEB</p>
+          <h1 id="heroTitle">Ideas que se convierten en experiencias digitales.</h1>
+          <p class="hero-description">Diseñamos páginas web modernas, claras y hechas para llevar tus ideas al universo digital.</p>
+          <button class="hero-cta" type="button" data-open="servicios">Explorar servicios <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span> DESLIZA PARA EXPLORAR</div>
+    </section>
+    <section class="overview-section" aria-labelledby="overviewTitle">
+      <div class="overview-grid">
+        <p class="overview-eyebrow">EL UNIVERSO TAPVION</p>
+        <h2 id="overviewTitle">Tu idea merece un espacio propio en la web.</h2>
+        <p class="overview-intro">Unimos diseño, tecnología y atención al detalle para crear sitios que se sienten tuyos y funcionan en cualquier pantalla.</p>
+        <article class="feature-card"><span>01</span><h3>Diseño a medida</h3><p>Una identidad visual pensada para tu proyecto y las personas que quieres alcanzar.</p></article>
+        <article class="feature-card"><span>02</span><h3>Experiencias claras</h3><p>Navegación sencilla, contenido ordenado y una experiencia cómoda en móvil y escritorio.</p></article>
+        <article class="feature-card"><span>03</span><h3>Hecho para crecer</h3><p>Una base digital flexible que acompaña tus próximos pasos e ideas.</p></article>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer" aria-label="Información del sitio">
@@ -78,7 +98,11 @@
       <p class="decline-message" id="declineMessage" hidden>Si no aceptas los términos y la política de privacidad, no podrás ingresar ni utilizar las secciones del sitio. Puedes cerrar esta pestaña.</p>
     </section>
   </div>
+  <aside class="cookie-notice" id="cookieNotice" aria-label="Aviso de cookies y almacenamiento local" hidden>
+    <div><strong>Tu privacidad importa.</strong><p>Este sitio no usa cookies de seguimiento ni publicidad. Guarda en tu navegador la aceptación legal y esta preferencia.</p></div>
+    <div class="cookie-actions"><button type="button" id="dismissCookieNotice">Entendido</button><button type="button" class="cookie-policy-link" data-legal="cookies">Política de cookies</button></div>
+  </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=user-video-1"></script>
+  <script src="script.js?v=user-video-3"></script>
 </body>
 </html>

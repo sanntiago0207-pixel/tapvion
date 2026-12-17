@@ -18,7 +18,7 @@ const sections = {
 const legalDocs = {
   terms: ['Términos y condiciones', '<p>Este sitio presenta información sobre TAPVION TECHNOLOGY y sus servicios de diseño y creación web. El alcance, precio, tiempos, entregables, revisiones, soporte y condiciones de cada proyecto deberán acordarse por escrito antes de iniciar.</p><p>El titular del sitio, sus datos de contacto, domicilio, condiciones de contratación y mecanismos de reclamación deben completarse antes de publicar comercialmente.</p>'],
   privacy: ['Política de privacidad', '<p>Antes de recopilar datos reales se debe identificar al responsable del tratamiento, explicar las finalidades, indicar cómo ejercer los derechos de consulta, actualización, rectificación y supresión, y habilitar un canal de contacto.</p><p>Se recomienda solicitar únicamente los datos estrictamente necesarios y obtener autorización válida cuando corresponda, conforme a la Ley 1581 de 2012 y sus normas reglamentarias.</p>'],
-  cookies: ['Política de cookies', '<p>Esta versión no incorpora herramientas de analítica, publicidad ni cookies de terceros. Si en el futuro se añaden, se deberá informar qué tecnologías se usan, para qué sirven y cómo gestionarlas. La necesidad de consentimiento depende del tipo de cookie y de la normativa aplicable.</p>'],
+  cookies: ['Política de cookies', '<p>Esta versión no incorpora cookies de seguimiento, analítica, publicidad ni terceros. Guarda localmente en tu navegador la aceptación legal y la preferencia de este aviso; esos datos no se envían al servidor. Si en el futuro se añaden tecnologías opcionales, se informará qué son y cómo gestionarlas.</p>'],
   refunds: ['Política de reembolsos', '<p>La política definitiva debe explicar cómo solicitar cancelaciones o reembolsos, los plazos, el tratamiento de anticipos, los trabajos ya realizados y las excepciones legales aplicables. No se deben prometer condiciones que la empresa no pueda cumplir.</p>']
 };
 function showModal(title, html){ modalTitle.textContent=title; modalContent.innerHTML=html; backdrop.hidden=false; document.body.style.overflow='hidden'; }
@@ -71,3 +71,6 @@ termsCheck.addEventListener('change',updateAccept);privacyCheck.addEventListener
 accept.addEventListener('click',()=>{if(accept.disabled)return;const record={version:LEGAL_VERSION,acceptedAt:new Date().toISOString(),terms:true,privacyAcknowledged:true,method:'aceptación expresa mediante dos casillas independientes',userAgent:navigator.userAgent};localStorage.setItem('tapvion-consent',JSON.stringify(record));consentBackdrop.hidden=true;document.body.style.overflow='auto';notify('Aceptación registrada en este navegador.');});
 $('#declineConsent').addEventListener('click',()=>{termsCheck.checked=false;privacyCheck.checked=false;updateAccept();$('#declineMessage').hidden=false;});
 if(!localStorage.getItem('tapvion-consent')){consentBackdrop.hidden=false;document.body.style.overflow='hidden'}
+const cookieNotice=$('#cookieNotice');
+if(!localStorage.getItem('tapvion-cookie-notice'))cookieNotice.hidden=false;
+$('#dismissCookieNotice').addEventListener('click',()=>{localStorage.setItem('tapvion-cookie-notice','seen');cookieNotice.hidden=true});
