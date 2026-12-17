@@ -38,7 +38,7 @@ $('#modalContent').addEventListener('submit',e=>{if(e.target.id==='ideaForm'||e.
 const termsCheck=$('#termsCheck'), privacyCheck=$('#privacyCheck'), accept=$('#acceptConsent');
 $('#currentYear').textContent=new Date().getFullYear();
 function updateAccept(){accept.disabled=!(termsCheck.checked&&privacyCheck.checked)}
-// La animación de NASA ocupa el fondo. El cursor desplaza suavemente la cámara en vertical.
+// El video ocupa el fondo. El cursor desplaza suavemente la cámara en vertical.
 const backgroundVideo = document.getElementById('spaceBackgroundVideo');
 if (backgroundVideo) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

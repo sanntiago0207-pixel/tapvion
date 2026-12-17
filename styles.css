@@ -140,7 +140,7 @@
 .black-hole::after{content:none}
 @media(max-width:600px){.black-hole{width:min(88vw,430px);height:min(44vw,215px)}}
 
-/* Fondo de pantalla: simulación de NASA a pantalla completa y cámara vertical suave. */
+/* Video de fondo a pantalla completa con desplazamiento vertical suave. */
 body{isolation:isolate;background:#02030b}
 .space-video-background{position:fixed;z-index:-1;left:-7%;top:-7%;width:114%;height:114%;object-fit:cover;transform:translate3d(0,var(--camera-y,0px),0);will-change:transform;pointer-events:none}
 .topbar{background:rgba(2,2,9,.62);backdrop-filter:blur(10px)}
