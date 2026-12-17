@@ -6,6 +6,108 @@ const consentBackdrop = $('#consentBackdrop');
 const toast = $('#toast');
 const LEGAL_VERSION = 'borrador-1.0';
 
+// Rastro luminoso tipo fluido inspirado en SplashCursor, adaptado a la web estática.
+(() => {
+  const canvas = document.getElementById('splashCursor');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const points = [];
+  const splashes = [];
+  const maxPoints = 24;
+  let width = 0, height = 0, scale = 1, pointer = null, lastFrame = 0;
+
+  function resize() {
+    scale = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.6);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  window.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || reducedMotion.matches) return;
+    const now = performance.now();
+    if (pointer) {
+      const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
+      const distance = Math.hypot(dx, dy);
+      const count = Math.min(5, Math.ceil(distance / 18));
+      for (let i = 1; i <= count; i++) {
+        const t = i / count;
+        points.push({ x: pointer.x + dx * t, y: pointer.y + dy * t, born: now, size: 5 + Math.random() * 4 });
+      }
+    }
+    pointer = { x: event.clientX, y: event.clientY };
+    if (points.length > maxPoints) points.splice(0, points.length - maxPoints);
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' || reducedMotion.matches) return;
+    const now = performance.now();
+    splashes.push({ x: event.clientX, y: event.clientY, born: now, hue: 268, power: 1 });
+  }, { passive: true });
+  window.addEventListener('blur', () => { pointer = null; points.length = 0; });
+
+  function draw(now) {
+    const dt = Math.min(40, now - (lastFrame || now));
+    lastFrame = now;
+    ctx.clearRect(0, 0, width, height);
+    const live = points.filter(p => now - p.born < 620);
+    points.length = 0;
+    points.push(...live);
+    if (live.length > 1) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 1; i < live.length; i++) {
+        const a = live[i - 1], b = live[i];
+        const life = Math.max(0, 1 - (now - b.born) / 620);
+        const sway = Math.sin(now * .004 + i * .7) * (1 + dt * .025);
+        ctx.beginPath();
+        ctx.moveTo(a.x + sway, a.y - sway);
+        ctx.quadraticCurveTo((a.x + b.x) / 2 - sway * 2, (a.y + b.y) / 2 + sway * 2, b.x, b.y);
+        ctx.lineWidth = b.size * life;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = `rgba(126,75,255,${.26 * life})`;
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = '#8b42ff';
+        ctx.stroke();
+        ctx.lineWidth = Math.max(1, b.size * .26 * life);
+        ctx.strokeStyle = `rgba(185,210,255,${.52 * life})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#4388ff';
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const splash = splashes[i];
+      const age = (now - splash.born) / 650;
+      if (age >= 1) { splashes.splice(i, 1); continue; }
+      const radius = 12 + age * 82;
+      const alpha = (1 - age) * .7;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineWidth = 2.5 * (1 - age) + .4;
+      ctx.strokeStyle = `hsla(${splash.hue},100%,72%,${alpha})`;
+      ctx.shadowColor = '#9b52ff';
+      ctx.shadowBlur = 22 * (1 - age);
+      ctx.beginPath();
+      ctx.ellipse(splash.x, splash.y, radius, radius * .68, age * 1.8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(splash.x, splash.y, radius * .48, age * 2, age * 2 + Math.PI * 1.45);
+      ctx.stroke();
+      ctx.restore();
+    }
+    requestAnimationFrame(draw);
+  }
+  if (!reducedMotion.matches) requestAnimationFrame(draw);
+})();
+
 const sections = {
   nosotros: ['Quiénes somos', `<p>En <strong>TAPVION TECHNOLOGY</strong> transformamos ideas en experiencias digitales. Somos un proyecto tecnológico enfocado en el diseño y creación de páginas web modernas, claras y funcionales.</p><div class="modal-list"><div><strong>Misión</strong><br>Crear soluciones digitales innovadoras que conviertan las ideas de nuestros clientes en páginas web.</div><div><strong>Visión</strong><br>Ser reconocidos por crear experiencias digitales creativas, modernas y funcionales.</div></div>`],
   servicios: ['Servicios', `<p>Diseñamos y desarrollamos páginas web que se adaptan a celulares, tablets y computadores.</p><div class="modal-list"><div>✦ Diseño web personalizado</div><div>✦ Desarrollo de páginas responsivas</div><div>✦ Landing pages y sitios informativos</div><div>✦ Publicación y orientación para tu proyecto</div></div><p>¿Tienes un proyecto en mente? Cuéntanos tu idea y conversemos.</p>`],
