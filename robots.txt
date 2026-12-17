@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sanntiago0207-pixel.github.io/tapvion/sitemap.xml
