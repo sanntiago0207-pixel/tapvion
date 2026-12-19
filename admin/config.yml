@@ -1,0 +1,50 @@
+backend:
+  name: turbo-github
+  turbo_site_id: d29f0434-f190-4e22-9894-586ea961ee56
+  branch: main
+
+locale: es
+publish_mode: simple
+
+collections:
+  - name: site
+    label: Contenido de TAPVION
+    files:
+      - name: home
+        label: Página principal
+        file: content/site.json
+        format: json
+        fields:
+          - label: SEO
+            name: meta
+            widget: object
+            fields:
+              - { label: Título de la pestaña, name: title, widget: string }
+              - { label: Descripción para buscadores, name: description, widget: text }
+          - label: Portada
+            name: hero
+            widget: object
+            fields:
+              - { label: Texto pequeño, name: eyebrow, widget: string }
+              - { label: Título principal, name: title, widget: string }
+              - { label: Descripción, name: description, widget: text }
+              - { label: Texto del botón principal, name: cta, widget: string }
+          - label: Sección de presentación
+            name: overview
+            widget: object
+            fields:
+              - { label: Texto pequeño, name: eyebrow, widget: string }
+              - { label: Título, name: title, widget: string }
+              - { label: Descripción, name: description, widget: text }
+          - label: Tarjetas de servicios
+            name: features
+            widget: list
+            fields:
+              - { label: Número, name: number, widget: string }
+              - { label: Título, name: title, widget: string }
+              - { label: Descripción, name: description, widget: text }
+          - label: Pie de página
+            name: footer
+            widget: object
+            fields:
+              - { label: Frase, name: tagline, widget: string }
