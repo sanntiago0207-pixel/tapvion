@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "title": "TAPVION TECHNOLOGY | Diseño y desarrollo web",
+    "description": "TAPVION TECHNOLOGY crea páginas web modernas, claras y adaptadas a móviles para convertir tus ideas en experiencias digitales."
+  },
+  "hero": {
+    "eyebrow": "DISEÑO DIGITAL · DESARROLLO WEB",
+    "title": "Ideas que se convierten en experiencias digitales.",
+    "description": "Diseñamos páginas web modernas, claras y hechas para llevar tus ideas al universo digital.",
+    "cta": "Explorar servicios"
+  },
+  "overview": {
+    "eyebrow": "EL UNIVERSO TAPVION",
+    "title": "Tu idea merece un espacio propio en la web.",
+    "description": "Unimos diseño, tecnología y atención al detalle para crear sitios que se sienten tuyos y funcionan en cualquier pantalla."
+  },
+  "features": [
+    {
+      "number": "01",
+      "title": "Diseño a medida",
+      "description": "Una identidad visual pensada para tu proyecto y las personas que quieres alcanzar."
+    },
+    {
+      "number": "02",
+      "title": "Experiencias claras",
+      "description": "Navegación sencilla, contenido ordenado y una experiencia cómoda en móvil y escritorio."
+    },
+    {
+      "number": "03",
+      "title": "Hecho para crecer",
+      "description": "Una base digital flexible que acompaña tus próximos pasos e ideas."
+    }
+  ],
+  "footer": {
+    "tagline": "Ideas que se convierten en realidad."
+  }
+}
