@@ -5,6 +5,10 @@ backend:
 
 locale: es
 publish_mode: simple
+media_folder: uploads
+public_folder: /tapvion/uploads
+media_library:
+  name: default
 
 collections:
   - name: site
