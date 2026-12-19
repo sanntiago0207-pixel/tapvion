@@ -6,6 +6,55 @@ const consentBackdrop = $('#consentBackdrop');
 const toast = $('#toast');
 const LEGAL_VERSION = 'borrador-1.0';
 
+// Carga el contenido que el editor visual guarda en content/site.json.
+async function loadEditableContent() {
+  try {
+    const response = await fetch('./content/site.json', { cache: 'no-cache' });
+    if (!response.ok) return;
+    const content = await response.json();
+    if (content.meta?.title) {
+      document.title = content.meta.title;
+      for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+        const tag = document.querySelector(selector);
+        if (tag) tag.content = content.meta.title;
+      }
+    }
+    if (content.meta?.description) {
+      const description = document.getElementById('pageDescription');
+      if (description) description.content = content.meta.description;
+      const socialDescription = document.querySelector('meta[property="og:description"]');
+      if (socialDescription) socialDescription.content = content.meta.description;
+    }
+    for (const element of document.querySelectorAll('[data-cms-text]')) {
+      const path = element.dataset.cmsText.split('.');
+      let value = content;
+      for (const key of path) value = value?.[key];
+      if (typeof value === 'string') element.textContent = value;
+    }
+    if (Array.isArray(content.features)) {
+      const grid = document.getElementById('featureGrid');
+      if (grid) {
+        grid.replaceChildren();
+        content.features.forEach((feature, index) => {
+          const card = document.createElement('article');
+          card.className = 'feature-card';
+          const number = document.createElement('span');
+          number.textContent = feature.number || String(index + 1).padStart(2, '0');
+          const title = document.createElement('h3');
+          title.textContent = feature.title || '';
+          const description = document.createElement('p');
+          description.textContent = feature.description || '';
+          card.append(number, title, description);
+          grid.append(card);
+        });
+      }
+    }
+  } catch (error) {
+    console.warn('No se pudo cargar el contenido editable de TAPVION.', error);
+  }
+}
+loadEditableContent();
+
 // Rastro luminoso tipo fluido inspirado en SplashCursor, adaptado a la web estática.
 (() => {
   const canvas = document.getElementById('splashCursor');
