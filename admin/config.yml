@@ -3,11 +3,14 @@ backend:
   turbo_site_id: d29f0434-f190-4e22-9894-586ea961ee56
   branch: main
 
+
 locale: es
 publish_mode: simple
 media_folder: uploads
 public_folder: /tapvion/uploads
-media_library: {}
+media_library:
+  name: s3
+
 
 collections:
   - name: site
@@ -34,20 +37,3 @@ collections:
               - { label: Texto del botón principal, name: cta, widget: string }
           - label: Sección de presentación
             name: overview
-            widget: object
-            fields:
-              - { label: Texto pequeño, name: eyebrow, widget: string }
-              - { label: Título, name: title, widget: string }
-              - { label: Descripción, name: description, widget: text }
-          - label: Tarjetas de servicios
-            name: features
-            widget: list
-            fields:
-              - { label: Número, name: number, widget: string }
-              - { label: Título, name: title, widget: string }
-              - { label: Descripción, name: description, widget: text }
-          - label: Pie de página
-            name: footer
-            widget: object
-            fields:
-              - { label: Frase, name: tagline, widget: string }
